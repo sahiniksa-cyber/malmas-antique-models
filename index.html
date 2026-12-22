@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>قراج أنتيك | الفازة الصينية رقم ٤٠</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#133e34;background:#faf9f6;font:16px/1.65 Tahoma,Arial,sans-serif}
+main{max-width:740px;margin:auto;padding:14px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:14px}b{font-size:21px}small{border:1px solid #d4dbd7;padding:3px 12px;border-radius:40px}
+section{position:relative;background:radial-gradient(ellipse at 50% 35%,#fff,#e8e5de);border-radius:24px;overflow:hidden}
+model-viewer{display:block;width:89%;height:60vh;height:60dvh;max-height:680px;min-height:300px;margin:auto;touch-action:none;--progress-bar-color:#185c4b}
+aside{position:absolute;top:12px;right:10px;display:grid;gap:7px}aside button{background:#fff;border:none;border-radius:14px;color:inherit;font:20px Arial;width:42px;height:42px;box-shadow:0 1px 4px #19382916;cursor:pointer}
+nav{display:flex;justify-content:center;padding:8px;min-height:55px}
+h1{font-size:20px;margin:14px 0 0}p{margin:5px 0 15px;font-size:14px;color:#475f57}
+a{color:inherit;text-decoration:none;border-bottom:1px solid #78958b;font-size:14px}
+output{position:absolute;top:46%;width:100%;text-align:center;pointer-events:none}
+</style>
+<main>
+<header><b>قراج أنتيك</b><small>القطعة ٤٠</small></header>
+<section>
+<model-viewer id="vase" loading="eager" alt="مجسّم تقريبي لفازة صينية مزخرفة بالطيور والزهور" camera-controls touch-action="none" interpolation-decay="36" disable-pan interaction-prompt="none" camera-orbit="20deg 75deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto" field-of-view="30deg" min-field-of-view="6deg" max-field-of-view="45deg" environment-image="neutral" shadow-intensity=".8"></model-viewer>
+<output id="status40">جاري تحميل المجسّم…</output>
+<aside hidden style="display:none"><button id="spin"><span class="paused">▶</span><span class="playing" hidden>Ⅱ</span></button><button id="plus" aria-label="تكبير">+</button><button id="minus" aria-label="تصغير">−</button><button id="reset" aria-label="إعادة زاوية العرض">↺</button></aside>
+<nav></nav></section>
+<h1>فازة صينية مشغولة يدويًا</h1>
+<p>اسحب بإصبعك لتدوير الفازة وبإصبعين للتكبير. المجسّم تقريبي، ولقطات المنتج الأصلية هي المرجع لحالة القطعة وتفاصيل النقوش.</p>
+<footer><a href="https://antique-garage.com/فازة-صيني-قديم-شغل-يدوي-رقم-القطعة-40/p1053727356">صور القطعة في المتجر ↗</a><small>مَلمس</small></footer>
+</main>
+<script>
+function lighting(m,host,base){
+ const row=document.createElement('div');
+ row.dir='rtl';
+ row.style.cssText='display:flex;align-items:center;justify-content:center;gap:4px;padding:4px;border-radius:16px;background:#fffefbef;max-width:100%;box-sizing:border-box';
+ host.append(row);
+ const range=document.createElement('input');
+ range.type='range';range.min=70;range.max=130;range.value=100;
+ range.setAttribute('aria-label','شدة الإضاءة');range.dir='ltr';
+ range.style.cssText='accent-color:#14584b;width:24%;min-width:42px;max-width:115px;margin:0 3px';
+ let mode=0;
+ const mats=(m.model?.materials||[]).filter((a,i)=>{
+   const src=m.originalGltfJson?.materials?.[i];
+   return a && src?.emissiveTexture && src.emissiveTexture.index===src.pbrMetallicRoughness?.baseColorTexture?.index;
+ }).map(a=>[a,[...a.pbrMetallicRoughness.baseColorFactor],[...a.emissiveFactor]]);
+ const levels=[1,1.46,1];
+ const controls=['استوديو','شمس','النقوش'].map((name,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=name;
+   b.style.cssText='font:600 13px Arial,sans-serif;padding:0 8px;height:34px;cursor:pointer;border:0;border-radius:12px;white-space:nowrap';
+   row.append(b);b.onclick=()=>apply(i);return b;
+ });
+ row.append(range);
+ range.oninput=()=>{m.exposure=base*levels[mode]*Number(range.value)/100};
+ const maps=[];
+ function environment(i){
+   if(maps[i])return maps[i];
+   const c=document.createElement('canvas');c.width=512;c.height=256;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle=['#d6d6d6','#a1a9b5','#eeeeee'][i];ctx.fillRect(0,0,512,256);
+   function source(x,y,r,color){
+     const g=ctx.createRadialGradient(x,y,0,x,y,r);
+     g.addColorStop(0,color);g.addColorStop(.48,color);g.addColorStop(1,color+'00');
+     ctx.fillStyle=g;ctx.fillRect(0,0,512,256);
+   }
+   if(i===0){for(const x of [64,192,320,448])source(x,84,76,'#ffffff')}
+   if(i===1)source(420,88,85,'#fff0cb');
+   return maps[i]=c.toDataURL();
+ }
+ function apply(i){
+   mode=i;
+   controls.forEach((b,j)=>{b.style.background=i===j?'#14584b':'transparent';b.style.color=i===j?'white':'#14584b';b.setAttribute('aria-pressed',String(i===j))});
+   for(const [mat,color,emit] of mats){
+     mat.pbrMetallicRoughness.setBaseColorFactor(color.map((v,k)=>k===3?v:v*[.69,1,0][i]));
+     mat.setEmissiveFactor(i===1?emit:Array(3).fill(i===2?1:.44));
+   }
+   m.shadowSoftness=i===1?.68:.95;
+   m.environmentImage=environment(i);range.oninput();
+ }
+ apply(0);
+}
+
+  // Keep the bundled library pinned to the reviewed build.
+  let library;
+  function ensureViewer() {
+    if (customElements.get("model-viewer")) return Promise.resolve();
+    if (library) return library;
+    library = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.type = "module";
+      script.crossOrigin = "anonymous";
+      script.integrity =
+        "sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p";
+      script.src = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js";
+      script.onload = () =>
+        customElements.get("model-viewer") ? resolve() : reject(Error());
+      script.onerror = () => reject(Error());
+      document.head.append(script);
+    }).catch((error) => {
+      library = null;
+      throw error;
+    });
+    return library;
+  }
+  const easeView = (t) => t * t * (3 - 2 * t);
+  const stepAngle = Math.PI / 4;
+  function turntable(mv, button) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let speed,
+      playing = false,
+      previous = null,
+      phase = 0,
+      origin = 0,
+      frame = 0;
+    let returning = false,
+      homeTime = 0;
+    function updateButton() {
+      const label = playing ? "إيقاف الدوران" : "تشغيل الدوران";
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.querySelector(".playing").hidden = !playing;
+      button.querySelector(".paused").hidden = playing;
+    }
+    function schedule() {
+      if (
+        !frame &&
+        (playing || returning) &&
+        mv.modelIsVisible &&
+        mv.isConnected
+      )
+        frame = requestAnimationFrame(tick);
+    }
+    function tick(time) {
+      frame = 0;
+      if (!mv.isConnected || !mv.modelIsVisible) {
+        previous = null;
+        return;
+      }
+      const dt = previous === null ? 0 : Math.min(time - previous, 64);
+      previous = time;
+      if (returning) {
+        homeTime = Math.min(1, homeTime + dt / 650);
+        mv.resetTurntableRotation(origin * (1 - easeView(homeTime)));
+        returning = homeTime < 1;
+      } else if (playing) {
+        phase += (dt * speed) / 45000;
+        if (phase >= 1) {
+          origin = (origin + stepAngle) % (2 * Math.PI);
+          phase -= 1;
+        }
+        mv.resetTurntableRotation(origin + stepAngle * easeView(phase));
+      }
+      schedule();
+    }
+    function pause() {
+      if (!playing && !returning) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = null;
+      playing = returning = false;
+      updateButton();
+    }
+    function play() {
+      pause();
+      origin = mv.turntableRotation;
+      phase = 0;
+      playing = true;
+      updateButton();
+      schedule();
+    }
+    function home() {
+      pause();
+      const yaw = mv.turntableRotation;
+      previous = null;
+      origin = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+      if (reduced.matches || Math.abs(origin) < 0.001) {
+        mv.resetTurntableRotation();
+        return;
+      }
+      returning = true;
+      homeTime = 0;
+      schedule();
+    }
+    function configure(value) {
+      if (value === speed) return;
+      speed = value;
+      pause();
+      button.hidden = !speed;
+      button.style.display = speed ? "" : "none";
+      updateButton();
+      if (speed && !reduced.matches) play();
+    }
+    button.onclick = () => (playing ? pause() : play());
+    mv.addEventListener("load", schedule);
+    mv.addEventListener("model-visibility", () => {
+      previous = null;
+      schedule();
+    });
+    mv.addEventListener("wheel", pause, { capture: true, passive: true });
+    mv.addEventListener("keydown", pause, true);
+    mv.addEventListener("malmas-pause", pause);
+    // Start tracking immediately. A careful drag moves less than a fast swipe.
+    let pointer = null;
+    const listen = { capture: true, passive: true };
+    mv.addEventListener(
+      "pointerdown",
+      (e) => {
+        pause();
+        if (!e.isPrimary) {
+          pointer = null;
+          return;
+        }
+        pointer = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          time: e.timeStamp,
+          speed: 0,
+        };
+        mv.orbitSensitivity = 0.36;
+      },
+      listen,
+    );
+    mv.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerId !== pointer?.id) return;
+        const dt = Math.max(1, e.timeStamp - pointer.time);
+        const velocity =
+          Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) / dt;
+        pointer.speed +=
+          (Math.min(velocity, 1.2) - pointer.speed) * (1 - Math.exp(-dt / 65));
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.time = e.timeStamp;
+        mv.orbitSensitivity =
+          0.36 + 0.42 * easeView(Math.min(1, pointer.speed / 0.85));
+      },
+      listen,
+    );
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      mv.addEventListener(
+        event,
+        (e) => {
+          if (pointer?.id === e.pointerId) pointer = null;
+        },
+        listen,
+      );
+    }
+    return { pause, configure, home };
+  }
+
+
+const q=s=>document.querySelector(s),m=q('#vase'),note=q('output');
+const fail=()=>{note.textContent='تعذّر تشغيل العرض. صور القطعة متاحة في المتجر.'};
+ensureViewer().then(()=>{
+ const motion=turntable(m,q('#spin'));
+ m.addEventListener('error',fail);
+ m.addEventListener('load',()=>{
+  note.hidden=true;
+  q('aside').hidden=false;q('aside').style.display='grid';
+  motion.configure(6);
+  q('#plus').onclick=()=>{motion.pause();m.zoom(2)};
+  q('#minus').onclick=()=>{motion.pause();m.zoom(-2)};
+  q('#reset').onclick=()=>{motion.home();m.cameraOrbit='20deg 75deg auto';m.fieldOfView='30deg'};
+  lighting(m,q('nav'),1);
+ },{once:true});
+ m.addEventListener('camera-change',()=>{const angle=m.getCameraOrbit().phi*180/Math.PI;
+ const shade=Math.round(80*Math.min(1,Math.max(0,(93-angle)/14)))/100;
+ if(m.shadowIntensity!==shade)m.shadowIntensity=shade});
+ m.src='./Malmas-Vase-v9.glb';
+}).catch(fail);
+</script></html>
